@@ -335,6 +335,16 @@ body:not(.quoting) .dock{display:none}
 #rows .fitFee{margin-top:7px;flex-wrap:wrap;font-size:13px;color:var(--p);gap:6px}
 #rows .fitFee input{width:108px;height:34px;border:1px solid #dedfeb;border-radius:8px;background:white}
 #rows .tearNote{display:inline-block;color:#767389;font-weight:400;margin-left:3px}
+#rows .step:has(.single):has(.manualFee[hidden]){border:none;background:transparent}
+#rows .quantity .single{appearance:auto;width:21px;height:21px;margin:auto;cursor:pointer;accent-color:var(--p)}
+#rows .item:has(.fitFee){grid-column:1;display:flex;align-items:center}
+#rows .fitFee{display:flex;align-items:center;margin:0 0 0 auto;justify-content:center}
+#rows .fitFee input{max-width:100%}
+@media(max-width:590px){
+#rows .row:has(.fitFee) .item{grid-column:1/-1;grid-row:1}
+#rows .row:has(.fitFee) .step{grid-row:2;grid-column:2}
+#rows .fitFee{width:108px;flex:none;font-size:12px}
+}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
@@ -692,10 +702,11 @@ function feeValue(id){
  const field=$(id)
  return field.value!==''&&field.validity.valid?field.valueAsNumber:null
 }
+const oneOnly=name=>['手捕','走路动画','大小变','身体前倾'].includes(name)
 function renderRows(){
  $('rows').innerHTML=items.map(([name,p,k,h],i)=>{
  const color=colors[i%colors.length]
- return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}${name==='兽尾'?tailOption:i===1?'<label class="tailOption"><input type="checkbox" id="tearLink"><span>流泪动画 +¥200 <span class="tearNote">XYZ 轴垂直掉落</span></span></label>':''}<small id="hint${i}"></small>${name==='身体前倾'?'<label class="fitFee">手势 / 服装适配 '+feeInput('fitAmount','前倾适配')+'</label>':''}</div></div>${previewButtons(i)}<div class="cost" id="price${i}"></div><div class="step">${feeInput('fee'+i,name)}<div class="quantity"><button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button></div></div></div>`
+ return `<div class="row"><div class="item"><span style="display:flex;color:${color};background:${color}18;border-radius:11px">${icon(k)}</span><div>${name}${name==='兽尾'?tailOption:i===1?'<label class="tailOption"><input type="checkbox" id="tearLink"><span>流泪动画 +¥200 <span class="tearNote">XYZ 轴垂直掉落</span></span></label>':''}<small id="hint${i}"></small></div>${name==='身体前倾'?'<label class="fitFee">手势 / 服装适配 '+feeInput('fitAmount','前倾适配')+'</label>':''}</div>${previewButtons(i)}<div class="cost" id="price${i}"></div><div class="step">${feeInput('fee'+i,name)}<div class="quantity">${oneOnly(name)?`<input type="checkbox" class="single" aria-label="${name}" ${counts[i]?"checked":""}>`:`<button aria-label="减少 ${name}" data-add="-1">${icon('minus')}</button><input type="number" inputmode="numeric" min="0" max="99" aria-label="${name} 数量" value="${counts[i]}"><button aria-label="增加 ${name}" data-add="1">${icon('plus')}</button>`}</div></div></div>`
  }).join('')
  Array.from($('rows').children).forEach((el,i)=>{
  if(previewClips[i])bindExpressionSample(el)
@@ -704,13 +715,17 @@ function renderRows(){
  const fit=el.querySelector('#fitAmount')
  fee.oninput=update
  if(fit)fit.oninput=()=>{
-   if(price(i)&&feeValue('fitAmount')!==null&&!counts[i])input.value=counts[i]=1
+   if(price(i)&&feeValue('fitAmount')!==null&&!counts[i]){input.checked=true;counts[i]=1}
    update()
  }
  const link=el.querySelector('.tailOption input')
  if(link)link.onchange=()=>{
    if(i!==1&&price(i)&&link.checked&&!counts[i])input.value=counts[i]=1
    update()
+ }
+ if(input.type==='checkbox'){
+   input.onchange=()=>{counts[i]=Number(input.checked);if(fit&&!input.checked)fit.value='';update()}
+   return
  }
  input.oninput=()=>{counts[i]=qty(input.value);if(!counts[i]){if(link)link.checked=false;if(fit)fit.value=''}update()}
  input.onblur=()=>input.value=counts[i]
@@ -972,7 +987,7 @@ function estimate(){
   let p=price(i),bill=charged(i,n),amount=p*bill
 
   extra+=amount
-  lines.push([name+' × '+n,[lineHint(i,n),bill>1&&p?cash(p)+' × '+bill:''].filter(Boolean).join(' · '),!p?'另行报价':amount?cash(amount):'已包含'])
+  lines.push([oneOnly(name)?name:name+' × '+n,[lineHint(i,n),bill>1&&p?cash(p)+' × '+bill:''].filter(Boolean).join(' · '),!p?'另行报价':amount?cash(amount):'已包含'])
   }
   if(name==='身体前倾'){
    const fit=feeValue('fitAmount')
@@ -1025,8 +1040,10 @@ function update(){
   $('fee'+i).hidden=!!p
   el.querySelector('.quantity').hidden=!p
   el.classList.toggle('used',!!(p?n:feeValue('fee'+i)!==null)||!!el.querySelector('input:checked')||!!el.querySelector('#fitAmount')&&feeValue('fitAmount')!==null)
+  if(!oneOnly(items[i][0])){
   el.querySelector('.step button').disabled=n===0
   el.querySelector('[data-add="1"]').disabled=n>=99
+  }
   $('hint'+i).textContent=hint(i)
   $('price'+i).textContent=p?cash(p)+(starting(i)?' 起':''):'¥'
  })
