@@ -488,6 +488,18 @@ dialog .title{position:sticky;top:0;background:var(--surface);z-index:1}
 }
 @media(min-width:591px) and (max-width:850px){#rows .row:has(.sampleChoices) .cost{grid-row:auto;margin:0}}
 
+
+/* === 仅上线：商用权黄色小框 + 委托指南 === */
+#services .rightsNote{display:inline-flex;align-items:center;gap:6px;margin:8px 0 24px;padding:4px 12px;border-radius:999px;background:#fcf4e6;border:1px solid rgba(201,138,46,.22);color:#8f5c14;font-size:12.5px;font-weight:600}
+#services .rightsNote::before{content:"✦";font-size:11px;color:#c98a2e}
+#guide{position:relative;padding:32px 34px;margin-bottom:58px;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(242,236,255,.85));border:1px solid rgba(72,46,138,.1);border-radius:20px;box-shadow:0 10px 30px rgba(45,28,102,.06),0 1px 2px rgba(45,28,102,.04)}
+#guide h2{font-size:21px!important;font-weight:800;letter-spacing:-.025em;color:#231b35;margin-bottom:22px}
+#guide ol{gap:32px}
+#guide b{font-size:16px;font-weight:750;color:#231b35;gap:12px}
+#guide b span{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#efe9ff,#e0d4ff);color:#47279e;font-family:"Cormorant Garamond","Playfair Display","Didot","Songti SC",Georgia,serif;font-size:18px;font-weight:700;box-shadow:0 4px 10px rgba(90,56,190,.12)}
+#guide p{font-size:13.5px;line-height:1.8;color:#5f5675;margin:10px 0 0}
+@media(min-width:761px){#guide li:not(:last-child) b::after{border-top:1.5px dashed rgba(102,64,212,.48);margin-left:10px}}
+@media(max-width:760px){#guide{padding:22px 20px;margin-bottom:30px}#guide ol{gap:18px}}
 </style></head>
 <body><header><div class="wrap top"><strong><span class="brand"></span>Yoka Studio</strong><nav><a href="#services">服务价格</a><a href="#guide">委托指南</a><a href="#quote">算报价</a></nav></div></header>
 <div class="intro"><div class="wrap scene"><div class="bio">
